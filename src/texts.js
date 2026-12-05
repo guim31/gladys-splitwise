@@ -171,7 +171,8 @@ export const FAILURES = {
     notGroup: 'Choose a Splitwise group added to Gladys, not a friend or the account.',
     dailyLimit: (p) =>
       `Already ${p.limit} expense(s) added in 24 hours: limit of the configuration reached.`,
-    duplicate: 'The same expense was just sent: not sent twice.',
+    duplicate: 'The same expense was just sent, or is not confirmed yet: not sent twice.',
+    noStorage: 'The integration cannot write to its /data volume: no expense is sent without it.',
     refused: 'Splitwise refused the expense (closed group or unknown currency?).',
     uncertain:
       'Splitwise did not confirm the expense: check in Splitwise before trying again. It is not sent again.',
@@ -185,7 +186,10 @@ export const FAILURES = {
     notGroup: 'Choisissez un groupe Splitwise ajouté à Gladys, pas un ami ni le compte.',
     dailyLimit: (p) =>
       `Déjà ${p.limit} dépense(s) ajoutée(s) en 24 heures : plafond de la configuration atteint.`,
-    duplicate: 'La même dépense vient d’être envoyée : elle ne part pas deux fois.',
+    duplicate:
+      'La même dépense vient d’être envoyée, ou n’est pas encore confirmée : elle ne part pas deux fois.',
+    noStorage:
+      "L'intégration ne peut pas écrire dans son volume /data : aucune dépense ne part sans lui.",
     refused: 'Splitwise a refusé la dépense (groupe fermé ou devise inconnue ?).',
     uncertain:
       "Splitwise n'a pas confirmé la dépense : vérifiez dans Splitwise avant de recommencer. Elle n'est pas renvoyée.",
@@ -200,7 +204,10 @@ export const FAILURES = {
       'Wähle eine zu Gladys hinzugefügte Splitwise-Gruppe, keinen Freund und nicht das Konto.',
     dailyLimit: (p) =>
       `Schon ${p.limit} Ausgabe(n) in 24 Stunden hinzugefügt: Grenze der Konfiguration erreicht.`,
-    duplicate: 'Dieselbe Ausgabe wurde gerade gesendet: sie wird nicht zweimal gesendet.',
+    duplicate:
+      'Dieselbe Ausgabe wurde gerade gesendet oder ist noch nicht bestätigt: sie wird nicht zweimal gesendet.',
+    noStorage:
+      'Die Integration kann nicht in ihr Volume /data schreiben: ohne es wird keine Ausgabe gesendet.',
     refused: 'Splitwise hat die Ausgabe abgelehnt (geschlossene Gruppe oder unbekannte Währung?).',
     uncertain:
       'Splitwise hat die Ausgabe nicht bestätigt: prüfe in Splitwise, bevor du es erneut versuchst; sie wird nicht erneut gesendet.',
@@ -214,7 +221,10 @@ export const FAILURES = {
     notGroup: 'Elija un grupo de Splitwise añadido a Gladys, no un amigo ni la cuenta.',
     dailyLimit: (p) =>
       `Ya hay ${p.limit} gasto(s) añadido(s) en 24 horas: límite de la configuración alcanzado.`,
-    duplicate: 'El mismo gasto se acaba de enviar: no se envía dos veces.',
+    duplicate:
+      'El mismo gasto se acaba de enviar, o aún no está confirmado: no se envía dos veces.',
+    noStorage:
+      'La integración no puede escribir en su volumen /data: sin él no se envía ningún gasto.',
     refused: 'Splitwise rechazó el gasto (¿grupo cerrado o divisa desconocida?).',
     uncertain:
       'Splitwise no confirmó el gasto: compruébelo en Splitwise antes de volver a intentarlo. No se vuelve a enviar.',

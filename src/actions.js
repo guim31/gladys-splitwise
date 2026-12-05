@@ -16,7 +16,7 @@
 
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { DEVICE_TYPES } from './devices.js';
-import { SplitwiseError } from './splitwise.js';
+import { expenseKey } from './monitor.js';
 import { ActionFailure, PHRASES, STATUS, clip, fail, formatAmount, render } from './texts.js';
 
 const logger = createLogger({ name: 'splitwise-actions' });
@@ -66,7 +66,12 @@ export async function addExpense(monitor, fields = {}) {
   if (cost === null) {
     fail('badCost');
   }
-  const snapshot = await snapshotOf(monitor);
+  // No new reading here: the last one has the groups and the currency, and
+  // the request must leave well within the timeout of the scene action.
+  const snapshot = monitor.snapshot;
+  if (!snapshot || (monitor.problem && monitor.problem !== 'unavailable')) {
+    throw new ActionFailure(render(STATUS, monitor.problem ?? 'unavailable'));
+  }
   const currency = snapshot.currency;
   if (cost > config.maxCost) {
     fail('tooExpensive', { max: `${config.maxCost} ${currency}` });
@@ -85,14 +90,30 @@ export async function addExpense(monitor, fields = {}) {
     logger.warn('Add expense: refused, daily limit reached');
     fail('dailyLimit', { limit: config.dailyLimit });
   }
-  const key = JSON.stringify([group.id, cost, currency, description.toLowerCase()]);
-  if (data.attempts.some((attempt) => attempt.key === key && now - attempt.at < DUPLICATE_MS)) {
-    logger.warn('Add expense: refused, same expense just sent');
+  const key = expenseKey(group.id, cost, currency, description);
+  // The same expense: refused for two minutes, and for 24 hours while one may
+  // exist in Splitwise without its answer (a scene run again must not add it
+  // twice). The next reading clears the doubt when the expense shows up.
+  if (
+    data.attempts.some(
+      (attempt) =>
+        attempt.key === key &&
+        (now - attempt.at < DUPLICATE_MS || ['pending', 'uncertain'].includes(attempt.status)),
+    )
+  ) {
+    logger.warn('Add expense: refused, same expense just sent or not confirmed');
     fail('duplicate');
   }
   const attempt = { at: now, key, status: 'pending' };
   data.attempts.push(attempt);
-  await monitor.store.save(data);
+  try {
+    // On disk before the request leaves: the cap survives a restart.
+    await monitor.store.saveNow(data);
+  } catch (err) {
+    data.attempts = data.attempts.filter((entry) => entry !== attempt);
+    logger.warn(`Add expense: refused, /data cannot be written (${err.code ?? 'error'})`);
+    fail('noStorage');
+  }
 
   let expense;
   try {
@@ -103,10 +124,13 @@ export async function addExpense(monitor, fields = {}) {
       currency,
     });
   } catch (err) {
-    const kind = err instanceof SplitwiseError ? err.kind : 'error';
-    if (err.maybeSent) {
-      attempt.status = 'uncertain';
-      await monitor.store.save(data);
+    const kind = err.kind ?? 'error';
+    // Only a failure known to have left nothing in Splitwise is certain.
+    if (err.maybeSent !== false) {
+      if (attempt.status === 'pending') {
+        attempt.status = 'uncertain';
+      }
+      monitor.store.save(data);
       logger.warn(
         `Add expense in group #${group.id}: not confirmed by Splitwise (${kind}), not sent again`,
       );
@@ -114,7 +138,7 @@ export async function addExpense(monitor, fields = {}) {
     }
     // Certainly not created: it does not count in the cap.
     data.attempts = data.attempts.filter((entry) => entry !== attempt);
-    await monitor.store.save(data);
+    monitor.store.save(data);
     logger.warn(`Add expense in group #${group.id}: refused by Splitwise (${kind})`);
     if (['unauthorized', 'forbidden', 'rateLimited'].includes(kind)) {
       fail(kind, {}, STATUS);
@@ -125,7 +149,7 @@ export async function addExpense(monitor, fields = {}) {
   Object.assign(attempt, { status: 'done', id });
   // Fires no "new expense" trigger: a scene adding an expense on one would loop.
   data.created[id] = now;
-  await monitor.store.save(data);
+  monitor.store.save(data);
   logger.info(`Expense #${id} added in group #${group.id} by a scene`);
   // The balances move: read them again, without making the scene wait.
   monitor.runCycle();

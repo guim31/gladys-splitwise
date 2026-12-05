@@ -128,7 +128,8 @@ Ausgabe. Deshalb:
   Ausgaben als die eingestellte Anzahl in 24 Stunden (gleitend, auch nach
   einem Neustart);
 - geht dieselbe Ausgabe, zweimal innerhalb von zwei Minuten gesendet, nur
-  einmal raus;
+  einmal raus, und sie wird 24 Stunden lang abgelehnt, solange eine frühere
+  nicht bestätigt ist;
 - wenn Splitwise die Ausgabe nicht bestätigt (Zeitüberschreitung, Verbindung
   abgebrochen, Serverfehler), wird sie **nie erneut gesendet**: die Aktion
   schlägt fehl und bittet dich, in Splitwise nachzusehen. Die Ausgabe zählt zur Grenze

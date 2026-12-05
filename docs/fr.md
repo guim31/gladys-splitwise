@@ -125,7 +125,8 @@ dépense. Donc :
 - elle refuse un montant au-dessus du montant maximal configuré, et plus de
   dépenses que le nombre configuré sur 24 heures (glissantes, gardées après un
   redémarrage) ;
-- la même dépense envoyée deux fois en deux minutes ne part qu'une fois ;
+- la même dépense envoyée deux fois en deux minutes ne part qu'une fois, et
+  elle est refusée pendant 24 heures tant qu'une précédente n'est pas confirmée ;
 - quand Splitwise ne confirme pas la dépense (délai dépassé, connexion coupée,
   erreur du serveur), elle n'est **jamais renvoyée** : l'action échoue et vous
   invite à vérifier dans Splitwise. Elle compte dans la limite de 24 heures.

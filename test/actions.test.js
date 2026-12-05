@@ -198,3 +198,52 @@ test('check_now says who is connected, and fails in red when Splitwise is down',
   assert.equal(failed.success, false);
   assert.match(failed.error.fr, /Splitwise ne répond pas/);
 });
+
+test('add_expense: a reading while the request is on its way fires no trigger for it', async (t) => {
+  const w = await world(t, { config: ENABLED });
+  const request = w.api.request;
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  w.api.request = async (url, options) => {
+    if (options.method === 'POST') {
+      const answer = await request(url, options); // created in Splitwise...
+      await held; // ...but the answer is late
+      return answer;
+    }
+    return request(url, options);
+  };
+  w.monitor.client.request = w.api.request;
+  const pending = add(w);
+  await new Promise((resolve) => setImmediate(resolve));
+  await cycle(w);
+  release();
+  assert.equal((await pending).success, true);
+  await cycle(w);
+  assert.deepEqual(w.fake.sceneEvents, []);
+});
+
+test('add_expense: an uncertain expense that did reach Splitwise fires nothing and unblocks', async (t) => {
+  const w = await world(t, { config: ENABLED });
+  w.api.create = 'timeout'; // created, answer lost
+  assert.equal((await add(w)).success, false);
+  w.api.create = 'ok';
+  w.clock.advance(3 * 60 * 1000);
+  const again = await add(w);
+  assert.equal(again.success, false, 'not confirmed yet: not sent twice');
+  assert.match(again.error.fr, /pas encore confirmée/);
+  await cycle(w);
+  assert.deepEqual(w.fake.sceneEvents, [], 'its own expense is no news');
+  assert.equal(w.monitor.data.attempts[0].status, 'done');
+  assert.equal(posts(w).length, 1);
+});
+
+test('add_expense: nothing is sent when /data cannot be written', async (t) => {
+  const w = await world(t, { config: ENABLED });
+  w.store.saveNow = async () => {
+    throw Object.assign(new Error('read-only'), { code: 'EROFS' });
+  };
+  const ack = await add(w);
+  assert.equal(ack.success, false);
+  assert.match(ack.error.en, /cannot write to its \/data volume/);
+  assert.equal(posts(w).length, 0);
+});

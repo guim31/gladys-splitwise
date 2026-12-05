@@ -68,6 +68,18 @@ export class Store {
     return this.pending;
   }
 
+  /**
+   * Writes now and rejects when the write fails: for what must be on disk
+   * before acting (an attempt of add_expense, before its request leaves).
+   */
+  async saveNow(data) {
+    await this.flush();
+    await mkdir(this.directory, { recursive: true });
+    const temporary = `${this.path}.tmp`;
+    await writeFile(temporary, JSON.stringify(data));
+    await rename(temporary, this.path);
+  }
+
   /** Resolves once every write requested so far is on disk. */
   flush() {
     return this.writing ?? Promise.resolve();

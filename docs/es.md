@@ -124,7 +124,8 @@ eso:
 - rechaza un importe por encima del importe máximo configurado, y más gastos
   que el número configurado en 24 horas (móviles, conservados tras un
   reinicio);
-- el mismo gasto enviado dos veces en dos minutos sale una sola vez;
+- el mismo gasto enviado dos veces en dos minutos sale una sola vez, y se
+  rechaza durante 24 horas mientras uno anterior no esté confirmado;
 - cuando Splitwise no confirma el gasto (tiempo agotado, conexión cortada,
   error del servidor), **nunca se vuelve a enviar**: la acción falla y le
   pide que lo compruebe en Splitwise. Cuenta en el límite de 24 horas.

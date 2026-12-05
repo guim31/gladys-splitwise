@@ -234,14 +234,23 @@ export class SplitwiseClient {
   }
 
   /** The latest expenses (newest first), or those updated after `updatedAfter` (ms). */
-  async expenses({ updatedAfter, limit = 20 } = {}) {
-    const { expenses } = await this.call('get_expenses', {
-      query: {
-        limit,
-        updated_after: updatedAfter ? new Date(updatedAfter).toISOString() : undefined,
-      },
-    });
-    return Array.isArray(expenses) ? expenses : [];
+  async expenses({ updatedAfter, limit = 20, pages = 1 } = {}) {
+    const all = [];
+    for (let page = 0; page < pages; page += 1) {
+      const { expenses } = await this.call('get_expenses', {
+        query: {
+          limit,
+          offset: page === 0 ? undefined : page * limit,
+          updated_after: updatedAfter ? new Date(updatedAfter).toISOString() : undefined,
+        },
+      });
+      const list = Array.isArray(expenses) ? expenses : [];
+      all.push(...list);
+      if (list.length < limit) {
+        break;
+      }
+    }
+    return all;
   }
 
   /**
@@ -263,7 +272,8 @@ export class SplitwiseClient {
     const errors = answer.errors && typeof answer.errors === 'object' ? answer.errors : {};
     const messages = Object.values(errors).flat().filter(Boolean);
     const [expense] = Array.isArray(answer.expenses) ? answer.expenses : [];
-    if (messages.length > 0) {
+    // An expense with an id exists, whatever `errors` says.
+    if (messages.length > 0 && !expense?.id) {
       throw new SplitwiseError(`Splitwise refused the expense: ${messages.join(' ')}`, {
         status: 200,
         kind: 'refused',

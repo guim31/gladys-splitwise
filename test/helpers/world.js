@@ -88,7 +88,7 @@ export function createApi(clock) {
         friendship_id: null,
         description: body.description,
         payment: false,
-        cost: (cents / 100).toFixed(1),
+        cost: (cents / 100).toFixed(2),
         currency_code: body.currency_code,
         date: created,
         created_at: created,
@@ -154,10 +154,13 @@ export function createApi(clock) {
       if (route === 'get_expenses') {
         const after = url.searchParams.get('updated_after');
         const limit = Number(url.searchParams.get('limit') ?? 20);
+        const offset = Number(url.searchParams.get('offset') ?? 0);
+        // Newest `date` first, as Splitwise lists them.
         json = {
           expenses: json.expenses
             .filter((expense) => !after || Date.parse(expense.updated_at) > Date.parse(after))
-            .slice(0, limit),
+            .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+            .slice(offset, offset + limit),
         };
       }
       return { status: 200, body: JSON.stringify(json) };

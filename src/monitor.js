@@ -56,6 +56,8 @@ const MAX_LOOKBACK_MS = 7 * DAY;
 // it shows up later (edited): margin for the clock of the container.
 const BASELINE_MARGIN_MS = HOUR;
 const SEEN_DAYS = 60;
+// An expense created up to this long before its add_expense attempt is its result (clocks).
+const ATTEMPT_MARGIN_MS = 10 * MINUTE;
 const MAX_SEEN = 1000;
 const DEFAULT_CURRENCY = 'USD';
 
@@ -149,6 +151,9 @@ export class Monitor {
       this.problem = 'noKey';
       logger.warn('API key of Splitwise missing');
     } else if (config.invalidCurrency) {
+      // Amounts in a currency the user did not ask for would be misleading.
+      this.client = null;
+      this.problem = 'invalidCurrency';
       logger.warn('The currency of the configuration is not understood');
     }
   }
@@ -292,7 +297,7 @@ export class Monitor {
         : null;
     const expenses = (
       await this.client.expenses(
-        since === null ? { limit: 20 } : { updatedAfter: since, limit: 50 },
+        since === null ? { limit: 20 } : { updatedAfter: since, limit: 50, pages: 4 },
       )
     )
       .map((expense) => normalizeExpense(expense, user.id))
@@ -380,7 +385,7 @@ export class Monitor {
   /** The text of the last expense: "Groceries · 42,50 €". */
   lastExpenseText(language = this.config.language) {
     const last = this.data.lastExpense;
-    if (!last) {
+    if (!last || last.deleted) {
       return null;
     }
     return clip(
@@ -401,7 +406,10 @@ export class Monitor {
       { device_feature_external_id: ids.total_balance, state: totals.net },
     ];
     const last = this.data.lastExpense;
-    if (last) {
+    if (last?.deleted) {
+      // Deleted in Splitwise: the feature must not keep showing it.
+      states.push({ device_feature_external_id: ids.last_expense, text: '–' });
+    } else if (last) {
       states.push({ device_feature_external_id: ids.last_expense, text: this.lastExpenseText() });
       // In another currency, the cost would be read in the wrong one.
       if (last.currency === currency) {
@@ -464,8 +472,23 @@ export class Monitor {
     return '';
   }
 
+  /** The attempt of add_expense this expense of the user is the result of, if any. */
+  attemptOf(expense, userId) {
+    if (expense.payment || expense.createdBy !== userId || !expense.groupId) {
+      return undefined;
+    }
+    const key = expenseKey(expense.groupId, expense.cost, expense.currency, expense.description);
+    return this.data.attempts.find(
+      (attempt) =>
+        attempt.key === key &&
+        (attempt.status !== 'done' || attempt.id === expense.id) &&
+        expense.createdAt >= attempt.at - ATTEMPT_MARGIN_MS,
+    );
+  }
+
   async checkExpenses(snapshot, now) {
     const data = this.data;
+    const previousReadAt = data.readAt;
     if (data.userId !== snapshot.user.id) {
       // Another account (or the first reading): this reading is the starting point.
       Object.assign(data, {
@@ -483,9 +506,16 @@ export class Monitor {
     for (const expense of expenses) {
       if (expense.deleted) {
         if (data.lastExpense?.id === expense.id) {
-          data.lastExpense = null;
+          data.lastExpense = { id: expense.id, deleted: true, createdAt: expense.createdAt };
         }
         continue;
+      }
+      // An expense of add_expense, even if its answer was lost or is still on
+      // its way: recorded as such, it fires nothing.
+      const attempt = this.attemptOf(expense, snapshot.user.id);
+      if (attempt && data.created[expense.id] === undefined) {
+        Object.assign(attempt, { status: 'done', id: expense.id });
+        data.created[expense.id] = now;
       }
       if (
         !expense.payment &&
@@ -494,7 +524,7 @@ export class Monitor {
       ) {
         data.lastExpense = {
           id: expense.id,
-          description: expense.description,
+          description: clip(expense.description, 200),
           cost: expense.cost,
           currency: expense.currency,
           createdAt: expense.createdAt,
@@ -504,11 +534,15 @@ export class Monitor {
         continue;
       }
       data.seen[expense.id] = expense.createdAt;
+      // News is recent: an old expense edited now comes back through
+      // updated_after, and may have left `seen` long ago.
+      const since = Math.max(data.baselineAt, previousReadAt ?? 0) - OVERLAP_MS;
       if (
         first ||
-        expense.createdAt < data.baselineAt - BASELINE_MARGIN_MS ||
+        expense.createdAt < since - BASELINE_MARGIN_MS ||
         data.created[expense.id] !== undefined ||
-        !this.inScope(expense)
+        // A payment to the user counts in any group: its filter is the friend.
+        (!expense.payment && !this.inScope(expense))
       ) {
         continue;
       }
@@ -531,7 +565,7 @@ export class Monitor {
     await this.fire(TRIGGERS.EXPENSE, `New expense #${expense.id}`, {
       device: this.deviceOfExpense(expense),
       added_by: expense.createdBy === snapshot.user.id ? AUTHORS.YOU : AUTHORS.SOMEONE_ELSE,
-      description: expense.description,
+      description: clip(expense.description, 500),
       cost: expense.cost,
       your_share: expense.myOwed,
       currency: expense.currency,
@@ -539,7 +573,7 @@ export class Monitor {
       group: group?.name ?? '',
       text: PHRASES[language].newExpense({
         payer: expense.payerName,
-        description: expense.description,
+        description: clip(expense.description, 300),
         cost: amount(expense.cost),
         share: amount(expense.myOwed),
       }),
@@ -638,6 +672,10 @@ export class Monitor {
     }
   }
 }
+
+/** What identifies an expense of add_expense: group, cost, currency, description. */
+export const expenseKey = (groupId, cost, currency, description) =>
+  JSON.stringify([String(groupId), Number(cost), currency, description.trim().toLowerCase()]);
 
 /** What identifies the account, the currency and the reading pace of a configuration. */
 const connectionOf = (config) =>

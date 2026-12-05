@@ -311,3 +311,74 @@ test('onDeviceCreated publishes the states of the new device and refreshes the w
   assert.equal(last(w, 'friend', 1000005, 'balance'), 7.3);
   assert.equal(w.fake.widgetRefreshes.length, refreshes + 1);
 });
+
+test('an old expense edited long after is no news, even forgotten from what was seen', async (t) => {
+  const w = await world(t);
+  w.api.addExpense(newExpense(w));
+  await cycle(w);
+  assert.equal(w.fake.sceneEvents.length, 1);
+  w.clock.advance(90 * 24 * 60 * 60 * 1000);
+  await cycle(w);
+  const edited = w.api.body('get_expenses').expenses[0];
+  edited.description = 'Électricité (corrigée)';
+  edited.updated_at = new Date(w.clock.now()).toISOString();
+  await cycle(w);
+  assert.equal(w.fake.sceneEvents.length, 1);
+});
+
+test('a payment received in a group not followed still fires', async (t) => {
+  const w = await world(t, { config: { ...CONFIG, groups: '502' } });
+  w.api.addExpense(
+    newExpense(w, {
+      id: 4300000020,
+      payment: true,
+      cost: '20.0',
+      users: [
+        {
+          user: { id: 1000002, first_name: 'Camille' },
+          user_id: 1000002,
+          paid_share: '20.0',
+          owed_share: '0.0',
+        },
+        {
+          user: { id: 1000001, first_name: 'Alex' },
+          user_id: 1000001,
+          paid_share: '0.0',
+          owed_share: '20.0',
+        },
+      ],
+    }),
+  );
+  await cycle(w);
+  assert.deepEqual(
+    w.fake.sceneEvents.map((e) => [e.key, e.data.amount]),
+    [['payment_received', 20]],
+  );
+});
+
+test('more than one page of changed expenses: every new one fires', async (t) => {
+  const w = await world(t);
+  for (let i = 0; i < 60; i += 1) {
+    w.api.addExpense(newExpense(w, { id: 4400000000 + i, description: `E${i}` }));
+  }
+  await cycle(w);
+  assert.equal(w.fake.sceneEvents.length, 60);
+  assert.ok(w.api.requests.some((r) => r.url.searchParams.get('offset') === '50'));
+});
+
+test('a currency not understood is told, nothing is read', async (t) => {
+  const w = await world(t, { config: { ...CONFIG, currency: 'EURO' } });
+  assert.equal(w.fake.connectionStatus.connected, false);
+  assert.match(w.fake.connectionStatus.message.fr, /devise n'est pas comprise/);
+  assert.equal(w.api.requests.length, 0);
+});
+
+test('a deleted last expense is no longer shown', async (t) => {
+  const w = await world(t);
+  await createAll(w);
+  const last = w.api.body('get_expenses').expenses[0];
+  last.deleted_at = new Date(w.clock.now()).toISOString();
+  last.updated_at = last.deleted_at;
+  await cycle(w);
+  assert.equal(w.fake.lastState(featureId(deviceOf(w, 'account', 1000001), 'last_expense')), '–');
+});

@@ -287,7 +287,7 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - `add_expense` : désactivée par défaut, plafond par dépense et par 24 h glissantes (sous `/data`,
   tentative écrite **avant** l'envoi), doublon en 2 min refusé, et une requête peut-être reçue
   (délai, coupure, 5xx, 200 sans dépense) n'est jamais rejouée : `http.js` distingue les échecs avant
-  envoi (`ENOTFOUND`, `ECONNREFUSED`…). Les refus certains ne comptent pas dans le plafond.
+  envoi (`ENOTFOUND`, `ECONNREFUSED`…). Les refus certains ne comptent pas dans le plafond. Tentative écrite par `saveNow` (rejette si `/data` échoue : rien ne part), la même dépense refusée 24 h tant qu'une tentative est `pending`/`uncertain`, et la lecture suivante reconnaît la dépense (créateur = l'utilisateur, même groupe/montant/devise/description) : marquée `done`, aucun déclencheur. `add_expense` ne relit pas Splitwise avant d'envoyer (délai de l'action). Un déclencheur exige `created_at` ≥ lecture précédente − 10 min − 1 h : une vieille dépense modifiée n'est pas une nouveauté.
 - Le budget du cœur n'accepte qu'**un** composant focal par widget : amis et groupes partagent une
   seule `card-list`.
 - `fetch` refuse les « bad ports » (1, 9…) avec un `cause` sans `code` : un test de connexion refusée

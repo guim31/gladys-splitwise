@@ -116,7 +116,8 @@ expense. So:
 - it is **off** until you enable it in the configuration;
 - it refuses a cost above the configured highest cost, and more expenses than
   the configured number in 24 hours (rolling, kept across restarts);
-- the same expense sent twice within two minutes goes out once;
+- the same expense sent twice within two minutes goes out once, and is refused
+  for 24 hours while a previous one is not confirmed;
 - when Splitwise does not confirm the expense (timeout, connection cut, server
   error), it is **never sent again**: the action fails and tells you to check
   in Splitwise. It counts in the limit of 24 hours.
