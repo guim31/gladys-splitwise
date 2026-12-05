@@ -1,0 +1,29 @@
+{
+  "user": {
+    "id": 1000001,
+    "first_name": "Alex",
+    "last_name": "Martin",
+    "email": "alex@example.com",
+    "registration_status": "confirmed",
+    "picture": {
+      "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-50px.png",
+      "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png",
+      "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-200px.png"
+    },
+    "custom_picture": false,
+    "notifications_read": "2026-12-04T19:02:11Z",
+    "notifications_count": 2,
+    "notifications": {
+      "added_as_friend": true,
+      "added_to_group": true,
+      "expense_added": false,
+      "expense_updated": false,
+      "bills": true,
+      "payments": true,
+      "monthly_summary": true,
+      "announcements": true
+    },
+    "default_currency": "EUR",
+    "locale": "fr"
+  }
+}

@@ -1,61 +1,174 @@
-# Demo Devices Template
+# Splitwise
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Your [Splitwise](https://www.splitwise.com) balances in Gladys Assistant: what
+you owe, what you are owed, the balance with each friend and in each group,
+the last expense, scene triggers on new expenses and payments received, and a
+scene action that adds an expense split equally in a group.
+
+Developed without a Splitwise account: feedback welcome. The integration was
+tested against a fake Splitwise that follows the official API documentation,
+not against the real service. Not affiliated with Splitwise.
 
 ## What you get
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+- A **Splitwise** device for your account: you owe, you are owed, total
+  balance, last expense (description and cost) and its cost alone.
+- One device per **friend**: the balance with that friend (positive: the
+  friend owes you, negative: you owe the friend).
+- One device per **group** followed: your balance in that group.
+- A **dashboard widget** with the totals, the last expense and the friends
+  and groups you added.
+- Two **scene triggers**: a new expense, a payment received.
+- Two **scene actions**: add an expense (off until you enable it), read the
+  balances as a sentence.
+
+## Requirements
+
+- Gladys Assistant 5.1.0 or later.
+- A Splitwise account, and Gladys able to reach `secure.splitwise.com` on the
+  Internet (cloud service: nothing runs on your local network).
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+### Creating an API key
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+1. Sign in on [secure.splitwise.com/apps](https://secure.splitwise.com/apps)
+   and click **Register your application**.
+2. Give it any name, description and homepage address (for example
+   `https://gladysassistant.com`): only you use it.
+3. On the page of the app, generate the **API key** and copy it.
 
-## Actions
+The key gives access to your whole Splitwise account: keep it as safe as a
+password. If it leaks, generate a new one on the same page; the old one stops
+working.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+### Settings
 
-## Scenes
+- **API key**: the key of the step above.
+- **Groups followed**: names or ids of the groups to follow, separated by
+  commas (for example `Flatmates, 12345`). Empty: every group.
+- **Currency**: the three-letter code of the amounts shown and of the
+  expenses added (`EUR`, `USD`, `CHF`…). Empty: the default currency of your
+  Splitwise account. A balance in another currency is not converted: it is
+  left out (see Limits).
+- **Refresh interval**: 15, 30 or 60 minutes.
+- **Language of the texts**: names of the features (set when a device is
+  added) and texts sent to the scenes.
+- **Allow scenes to add expenses**: off by default (see Scene actions).
+- **Expenses per 24 hours, at most** and **Highest cost of an expense**: the
+  limits of the scene action.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+Save, click **Test the connection**, then add the devices you want from the
+**Discover** tab.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+## Devices
 
-## Dashboard
+| Device    | Feature                  | Meaning                                         |
+| --------- | ------------------------ | ----------------------------------------------- |
+| Splitwise | You owe                  | Sum of what you owe your friends                |
+| Splitwise | You are owed             | Sum of what your friends owe you                |
+| Splitwise | Total balance            | You are owed minus you owe                      |
+| Splitwise | Last expense             | Description and cost of the last expense        |
+| Splitwise | Cost of the last expense | Its cost, when it is in the configured currency |
+| Friend    | Balance                  | Positive: the friend owes you                   |
+| Group     | Balance                  | Positive: the group owes you                    |
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The totals are counted on your friends, as Splitwise does: every group is in
+them. Group 0 of Splitwise (expenses outside any group) is not a device; those
+balances are in the friends.
+
+## Dashboard widget
+
+**Splitwise balances** shows what you owe and are owed, the last expense, and
+the friends and groups you added (eight rows at most, the largest balances
+first): green when you are owed, red when you owe. Each block can be hidden in
+the settings of the widget. The names are those given in Gladys.
+
+## Scene triggers
+
+- **Splitwise: new expense**: an expense involving you was added in a group
+  followed or between friends. Filters: the group or friend, and who added it
+  (you or someone else). Variables: description, cost, your share, currency,
+  paid by, group, and a ready-made sentence.
+- **Splitwise: payment received**: a friend recorded a payment to you
+  ("settle up"). Filter: the friend. Variables: name, amount, currency, and a
+  sentence.
+
+The first reading is the starting point: what existed before fires nothing.
+Each expense fires once, even after a restart. The expenses added by the scene
+action below fire nothing, so a scene cannot loop on them.
+
+## Scene actions
+
+- **Splitwise: read the balances**: what you owe and are owed, then each
+  friend and group added, as one sentence to send or read aloud. Outputs: the
+  sentence, you owe, you are owed, total balance.
+- **Splitwise: add an expense**: an expense paid by you, split equally between
+  all the members of the chosen group, in the configured currency. Fields:
+  the group, the cost (`12.50` or `12,50`) and a description. Outputs: a
+  sentence, the Splitwise id of the expense, the cost.
+
+### Adding an expense safely
+
+This action writes to your Splitwise account, and your friends see the
+expense. So:
+
+- it is **off** until you enable it in the configuration;
+- it refuses a cost above the configured highest cost, and more expenses than
+  the configured number in 24 hours (rolling, kept across restarts);
+- the same expense sent twice within two minutes goes out once, and is refused
+  for 24 hours while a previous one is not confirmed;
+- when Splitwise does not confirm the expense (timeout, connection cut, server
+  error), it is **never sent again**: the action fails and tells you to check
+  in Splitwise. It counts in the limit of 24 hours.
+
+Every refusal shows in red in the scene logs, with its reason.
+
+## Scene examples
+
+- Every first of the month at 9:00, add the rent of the flat share: action
+  **add an expense** in the group, then send its sentence by message.
+- When **new expense** fires with "someone else", send the sentence to your
+  phone.
+- When **payment received** fires, say the sentence on a speaker.
+- Every Sunday evening, **read the balances** and send them by message.
+
+## Privacy and data
+
+The integration calls only the official API, `https://secure.splitwise.com/api/v3.0`,
+with your API key: `get_current_user`, `get_friends`, `get_groups`,
+`get_expenses` at each reading, and `create_expense` only when the scene action
+runs. Gladys stores the key; it is never written to the logs.
+
+Under `/data` (the volume of the integration) it keeps: the ids of the
+expenses already seen, the description and cost of the last expense, and the
+expenses the scene action added in the last 24 hours. The logs hold ids and
+error kinds, never names, amounts or descriptions.
+
+The [API terms of Splitwise](https://dev.splitwise.com) apply: personal,
+non-commercial use, with rate limits Splitwise may change.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **"Splitwise refuses the API key"**: generate a new key on the page of your
+  app and paste it again.
+- **"Splitwise asks to slow down"**: rate limit reached; the next reading
+  tries again. Pick a longer interval if it repeats.
+- **A balance stays at 0**: it is in another currency than the configured one.
+- **A group is missing**: check **Groups followed** (names are compared
+  without case).
+- **"Splitwise did not confirm the expense"**: look in Splitwise whether it
+  exists before running the scene again.
+
+For more detail, set `LOG_LEVEL=debug` and read the logs of the integration.
+
+## Limits
+
+- One currency at a time: no conversion of the balances in other currencies.
+- A new expense is seen at the next reading (15 minutes at most by default).
+  When more than 50 expenses change between two readings, the oldest ones fire
+  no trigger.
+- The scene action only splits equally, paid by you, between all the members
+  of a group.
+- Developed and tested without a Splitwise account, against the API
+  documentation.

@@ -1,0 +1,318 @@
+{
+  "groups": [
+    {
+      "id": 0,
+      "name": "Non-group expenses",
+      "updated_at": "2026-12-04T18:20:03Z",
+      "simplify_by_default": true,
+      "members": [
+        {
+          "id": 1000001,
+          "first_name": "Alex",
+          "last_name": "Martin",
+          "email": "alex@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "7.3"
+            }
+          ]
+        },
+        {
+          "id": 1000005,
+          "first_name": "Bob",
+          "last_name": "Petit",
+          "email": "bob@example.org",
+          "registration_status": "invited",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "-7.3"
+            }
+          ]
+        }
+      ],
+      "original_debts": [
+        {
+          "from": 1000005,
+          "to": 1000001,
+          "amount": "7.3",
+          "currency_code": "EUR"
+        }
+      ],
+      "simplified_debts": [
+        {
+          "from": 1000005,
+          "to": 1000001,
+          "amount": "7.3",
+          "currency_code": "EUR"
+        }
+      ],
+      "avatar": {
+        "original": null,
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-ruby-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-ruby-500px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-ruby-200px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-ruby-100px.png",
+        "small": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-ruby-50px.png"
+      },
+      "custom_avatar": false,
+      "cover_photo": {
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-ruby-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-ruby-500px.png"
+      },
+      "invite_link": "https://www.splitwise.com/join/EXAMPLE0+00"
+    },
+    {
+      "id": 501,
+      "name": "Coloc rue des Lilas",
+      "group_type": "home",
+      "updated_at": "2026-12-04T18:20:03Z",
+      "simplify_by_default": true,
+      "members": [
+        {
+          "id": 1000001,
+          "first_name": "Alex",
+          "last_name": "Martin",
+          "email": "alex@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "7.5"
+            }
+          ]
+        },
+        {
+          "id": 1000002,
+          "first_name": "Camille",
+          "last_name": "Durand",
+          "email": "camille@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "-20.0"
+            }
+          ]
+        },
+        {
+          "id": 1000003,
+          "first_name": "Léo",
+          "last_name": "Bernard",
+          "email": "leo@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "12.5"
+            }
+          ]
+        }
+      ],
+      "original_debts": [
+        {
+          "from": 1000002,
+          "to": 1000001,
+          "amount": "20.0",
+          "currency_code": "EUR"
+        },
+        {
+          "from": 1000001,
+          "to": 1000003,
+          "amount": "12.5",
+          "currency_code": "EUR"
+        }
+      ],
+      "simplified_debts": [
+        {
+          "from": 1000002,
+          "to": 1000001,
+          "amount": "7.5",
+          "currency_code": "EUR"
+        },
+        {
+          "from": 1000002,
+          "to": 1000003,
+          "amount": "12.5",
+          "currency_code": "EUR"
+        }
+      ],
+      "avatar": {
+        "original": null,
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-blue-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-blue-500px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-blue-200px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-blue-100px.png",
+        "small": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-blue-50px.png"
+      },
+      "custom_avatar": false,
+      "cover_photo": {
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-blue-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-blue-500px.png"
+      },
+      "invite_link": "https://www.splitwise.com/join/EXAMPLE501+00"
+    },
+    {
+      "id": 502,
+      "name": "Week-end Annecy",
+      "group_type": "trip",
+      "updated_at": "2026-12-04T18:20:03Z",
+      "simplify_by_default": true,
+      "members": [
+        {
+          "id": 1000001,
+          "first_name": "Alex",
+          "last_name": "Martin",
+          "email": "alex@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "USD",
+              "amount": "5.0"
+            }
+          ]
+        },
+        {
+          "id": 1000002,
+          "first_name": "Camille",
+          "last_name": "Durand",
+          "email": "camille@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-200px.png"
+          },
+          "custom_picture": false,
+          "balance": [
+            {
+              "currency_code": "USD",
+              "amount": "-5.0"
+            }
+          ]
+        }
+      ],
+      "original_debts": [
+        {
+          "from": 1000002,
+          "to": 1000001,
+          "amount": "5.0",
+          "currency_code": "USD"
+        }
+      ],
+      "simplified_debts": [
+        {
+          "from": 1000002,
+          "to": 1000001,
+          "amount": "5.0",
+          "currency_code": "USD"
+        }
+      ],
+      "avatar": {
+        "original": null,
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-orange-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-orange-500px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-orange-200px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-orange-100px.png",
+        "small": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-orange-50px.png"
+      },
+      "custom_avatar": false,
+      "cover_photo": {
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-orange-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-orange-500px.png"
+      },
+      "invite_link": "https://www.splitwise.com/join/EXAMPLE502+00"
+    },
+    {
+      "id": 503,
+      "name": "Vacances 2025",
+      "group_type": "trip",
+      "updated_at": "2026-12-04T18:20:03Z",
+      "simplify_by_default": true,
+      "members": [
+        {
+          "id": 1000001,
+          "first_name": "Alex",
+          "last_name": "Martin",
+          "email": "alex@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-200px.png"
+          },
+          "custom_picture": false,
+          "balance": []
+        },
+        {
+          "id": 1000004,
+          "first_name": "Sam",
+          "last_name": null,
+          "email": "sam@example.com",
+          "registration_status": "confirmed",
+          "picture": {
+            "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-grey4-50px.png",
+            "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-grey4-100px.png",
+            "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-grey4-200px.png"
+          },
+          "custom_picture": false,
+          "balance": []
+        }
+      ],
+      "original_debts": [],
+      "simplified_debts": [],
+      "avatar": {
+        "original": null,
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-teal-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-teal-500px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-teal-200px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-teal-100px.png",
+        "small": "https://s3.amazonaws.com/splitwise/uploads/group/default_avatars/avatar-teal-50px.png"
+      },
+      "custom_avatar": false,
+      "cover_photo": {
+        "xxlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-teal-1000px.png",
+        "xlarge": "https://s3.amazonaws.com/splitwise/uploads/group/default_cover_photos/coverphoto-teal-500px.png"
+      },
+      "invite_link": "https://www.splitwise.com/join/EXAMPLE503+00"
+    }
+  ]
+}

@@ -30,6 +30,17 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration talks to one service only, the Splitwise API
+(`https://secure.splitwise.com/api/v3.0`), with the personal API key you give
+it. Gladys stores that key in its configuration; the integration never writes
+it to the logs or to disk. It writes to your Splitwise account only through the
+"add an expense" scene action, which is off by default.
+
+Under `/data` (its only writable volume) it keeps the ids of the expenses
+already seen, the description and cost of the last expense, and the expenses
+its scene action added in the last 24 hours. The logs hold ids and error kinds,
+never names, amounts or descriptions.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and Splitwise, its apps and its API.

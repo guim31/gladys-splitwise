@@ -1,77 +1,80 @@
+// -----------------------------------------------------------------------------
+// The `overview` widget: what is shown is what was added in Gladys, under the
+// name given in Gladys, in the language asked, within the budget of the core,
+// and each block can be hidden.
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { CONFIG, createAll, createWorld, deviceOf } from './helpers/world.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const plain = (value) => JSON.parse(JSON.stringify(value).replace(/[\u00a0\u202f]/g, ' '));
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+async function world(t, options = {}) {
+  const w = await createWorld(options);
+  t.after(() => w.app.stop());
+  return w;
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
+const content = async (w, language = 'en', settings = {}) => {
+  const { success, data } = await w.fake.widgetGet('overview', { language, settings });
+  assert.equal(success, true);
+  return plain(data.content);
+};
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
+test('the widget shows the totals, the last expense and the friends and groups added', async (t) => {
+  const w = await world(t);
+  await createAll(w);
+  for (const language of ['en', 'fr', 'de', 'es']) {
+    assert.deepEqual(validateWidgetContent(await content(w, language)), [], language);
   }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+  const data = await content(w, 'fr');
+  const status = data.components.find((c) => c.type === 'status');
+  assert.deepEqual(
+    status.items.map((item) => [item.label, item.value, item.color]),
+    [
+      ['Vous devez', '12,50 €', 'danger'],
+      ['On vous doit', '27,30 €', 'success'],
+      ['Dernière dépense', 'Courses Biocoop · 45,00 €', 'neutral'],
+    ],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const list = data.components.find((c) => c.type === 'card-list');
+  assert.deepEqual(
+    list.items.map((item) => [item.title, item.subtitle, item.badge?.text, item.badge?.color]),
+    [
+      ['Camille Durand', 'vous doit', '20,00 €', 'success'],
+      ['Léo Bernard', 'vous devez', '12,50 €', 'danger'],
+      ['Coloc rue des Lilas', 'Groupe · vous doit', '7,50 €', 'success'],
+      ['Bob Petit', 'vous doit', '7,30 €', 'success'],
+      ['Sam', 'réglé', undefined, undefined],
+      ['Week-end Annecy', 'Groupe · réglé', undefined, undefined],
+      ['Vacances 2025', 'Groupe · réglé', undefined, undefined],
+    ],
+  );
+  assert.match(data.components.at(-1).text, /^Splitwise · Lu le 05\/12 10:00/);
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+test('the widget uses the name given in Gladys, and hides the blocks turned off', async (t) => {
+  const w = await world(t);
+  const friend = deviceOf(w, 'friend', 1000002);
+  await w.fake.deviceCreated({ ...friend, name: 'Coloc Camille' });
+  let data = await content(w, 'en');
+  assert.deepEqual(
+    data.components.find((c) => c.type === 'card-list').items.map((item) => item.title),
+    ['Coloc Camille'],
+  );
+  data = await content(w, 'en', { show_last_expense: false, show_friends: false });
+  assert.equal(data.components.find((c) => c.type === 'status').items.length, 2);
+  assert.equal(
+    data.components.find((c) => c.type === 'card-list'),
+    undefined,
   );
 });
 
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('the widget before any answer', async (t) => {
+  const down = await world(t, { config: { ...CONFIG, api_key: 'wrong' } });
+  assert.deepEqual((await content(down, 'de')).components, [
+    { type: 'text', variant: 'heading', text: 'Splitwise antwortet nicht' },
+  ]);
 });

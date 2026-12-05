@@ -1,0 +1,131 @@
+{
+  "friends": [
+    {
+      "id": 1000002,
+      "first_name": "Camille",
+      "last_name": "Durand",
+      "email": "camille@example.com",
+      "registration_status": "confirmed",
+      "picture": {
+        "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-50px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-200px.png"
+      },
+      "custom_picture": false,
+      "groups": [
+        {
+          "group_id": 501,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "20.0"
+            }
+          ]
+        },
+        {
+          "group_id": 502,
+          "balance": [
+            {
+              "currency_code": "USD",
+              "amount": "5.0"
+            }
+          ]
+        }
+      ],
+      "balance": [
+        {
+          "currency_code": "EUR",
+          "amount": "20.0"
+        },
+        {
+          "currency_code": "USD",
+          "amount": "5.0"
+        }
+      ],
+      "updated_at": "2026-12-04T18:20:03Z"
+    },
+    {
+      "id": 1000003,
+      "first_name": "Léo",
+      "last_name": "Bernard",
+      "email": "leo@example.com",
+      "registration_status": "confirmed",
+      "picture": {
+        "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-50px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-100px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-200px.png"
+      },
+      "custom_picture": false,
+      "groups": [
+        {
+          "group_id": 501,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "-12.5"
+            }
+          ]
+        }
+      ],
+      "balance": [
+        {
+          "currency_code": "EUR",
+          "amount": "-12.5"
+        }
+      ],
+      "updated_at": "2026-12-02T09:41:27Z"
+    },
+    {
+      "id": 1000004,
+      "first_name": "Sam",
+      "last_name": null,
+      "email": "sam@example.com",
+      "registration_status": "confirmed",
+      "picture": {
+        "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-grey4-50px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-grey4-100px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-grey4-200px.png"
+      },
+      "custom_picture": false,
+      "groups": [
+        {
+          "group_id": 503,
+          "balance": []
+        }
+      ],
+      "balance": [],
+      "updated_at": "2026-06-30T21:10:00Z"
+    },
+    {
+      "id": 1000005,
+      "first_name": "Bob",
+      "last_name": "Petit",
+      "email": "bob@example.org",
+      "registration_status": "invited",
+      "picture": {
+        "small": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-50px.png",
+        "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-100px.png",
+        "large": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-200px.png"
+      },
+      "custom_picture": false,
+      "groups": [
+        {
+          "group_id": 0,
+          "balance": [
+            {
+              "currency_code": "EUR",
+              "amount": "7.3"
+            }
+          ]
+        }
+      ],
+      "balance": [
+        {
+          "currency_code": "EUR",
+          "amount": "7.3"
+        }
+      ],
+      "updated_at": "2026-12-03T12:00:41Z"
+    }
+  ]
+}
