@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Added
 
 - Your Splitwise balances in Gladys, read every 15, 30 or 60 minutes with a
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 - A connection test in the configuration.
 - Texts and documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-splitwise/commits/main
+[Unreleased]: https://github.com/guim31/gladys-splitwise/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-splitwise/releases/tag/v1.0.0
