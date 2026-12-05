@@ -72,12 +72,18 @@ export class Store {
    * Writes now and rejects when the write fails: for what must be on disk
    * before acting (an attempt of add_expense, before its request leaves).
    */
-  async saveNow(data) {
-    await this.flush();
-    await mkdir(this.directory, { recursive: true });
-    const temporary = `${this.path}.tmp`;
-    await writeFile(temporary, JSON.stringify(data));
-    await rename(temporary, this.path);
+  saveNow(data) {
+    // In the same queue as save(): one writer at a time on the temporary
+    // file, and no older snapshot renamed over a newer one.
+    const write = (this.writing ?? Promise.resolve()).then(async () => {
+      await mkdir(this.directory, { recursive: true });
+      const temporary = `${this.path}.tmp`;
+      await writeFile(temporary, JSON.stringify(data));
+      await rename(temporary, this.path);
+    });
+    // The queue goes on after a failure; the caller gets the rejection.
+    this.writing = write.catch(() => {});
+    return write;
   }
 
   /** Resolves once every write requested so far is on disk. */

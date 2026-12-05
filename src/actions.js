@@ -68,6 +68,11 @@ export async function addExpense(monitor, fields = {}) {
   }
   // No new reading here: the last one has the groups and the currency, and
   // the request must leave well within the timeout of the scene action.
+  // At boot, the first reading may still run: waited for, 10 s at most.
+  await Promise.race([
+    monitor.running,
+    new Promise((resolve) => setTimeout(resolve, 10_000).unref()),
+  ]);
   const snapshot = monitor.snapshot;
   if (!snapshot || (monitor.problem && monitor.problem !== 'unavailable')) {
     throw new ActionFailure(render(STATUS, monitor.problem ?? 'unavailable'));
