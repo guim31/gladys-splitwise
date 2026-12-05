@@ -1,45 +1,73 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
+// Integration configuration: defaults (they mirror the `default` values of the
+// manifest `config_schema`, see test/manifest.test.js) and normalization, so
+// the rest of the code never deals with strings, blanks or `undefined`.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Select values are strings in the manifest (stored by Gladys as typed); the
+// normalized config holds numbers.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+export const LANGUAGES = ['en', 'fr', 'de', 'es'];
+
+// Minutes between two readings: 15 at least. The API of Splitwise asks for a
+// moderate use, and shared expenses do not move by the minute.
+export const REFRESH_INTERVALS = ['15', '30', '60'];
+
+// The scene action "add an expense": how many expenses it may create in 24
+// hours, and the largest cost it accepts. Guards against a scene that loops.
+export const DAILY_LIMITS = ['1', '3', '5', '10'];
+export const MAX_COSTS = ['20', '50', '100', '200', '500'];
+
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  api_key: '',
+  groups: '',
+  currency: '',
+  refresh_interval: '15',
+  language: 'fr',
+  allow_add_expense: false,
+  daily_limit: '3',
+  max_cost: '100',
 };
 
+const pick = (value, allowed, fallback) =>
+  allowed.includes(String(value)) ? Number(value) : Number(fallback);
+
+/** The groups typed by the user: names or ids, separated by commas or semicolons. */
+export function parseGroups(text) {
+  return String(text ?? '')
+    .split(/[,;\n]/)
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** An ISO 4217 code (EUR, USD…), or null for "the default currency of the account". */
+export function parseCurrency(text) {
+  const value = String(text ?? '')
+    .trim()
+    .toUpperCase();
+  return /^[A-Z]{3}$/.test(value) ? value : null;
+}
+
 /**
- * Merge the user config with the defaults.
- * @param {Record<string, unknown>} raw config returned by the SDK
+ * @param {Record<string, unknown>} raw the configuration returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const typedCurrency = String(source.currency ?? '').trim();
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    apiKey: String(source.api_key ?? '').trim(),
+    groups: parseGroups(source.groups),
+    currency: parseCurrency(typedCurrency),
+    // A currency typed but not understood, told apart from no currency at all.
+    invalidCurrency: typedCurrency !== '' && parseCurrency(typedCurrency) === null,
+    refreshMinutes: pick(
+      source.refresh_interval,
+      REFRESH_INTERVALS,
+      DEFAULT_CONFIG.refresh_interval,
+    ),
+    language: LANGUAGES.includes(source.language) ? source.language : DEFAULT_CONFIG.language,
+    allowAddExpense: source.allow_add_expense === true || source.allow_add_expense === 'true',
+    dailyLimit: pick(source.daily_limit, DAILY_LIMITS, DEFAULT_CONFIG.daily_limit),
+    maxCost: pick(source.max_cost, MAX_COSTS, DEFAULT_CONFIG.max_cost),
   };
 }

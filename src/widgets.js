@@ -1,169 +1,145 @@
 // -----------------------------------------------------------------------------
-// Dashboard widgets (SDK v0.14+, Gladys 5.1+).
+// Dashboard widget (manifest `widgets`, Gladys 5.1+): `overview`.
 //
-// A widget puts the integration's own data on the Gladys dashboard without a
-// dedicated core widget. The manifest `widgets` field declares its identity
-// (key, label, icon, optional per-instance `settings`); at runtime the
-// integration returns a DECLARATIVE content — `text`, `value`, `gauge`,
-// `status`, `chart`, `card-list`, `image`, `button` — that the core renders
-// with its own theme, dark mode and translations. No HTML, no CSS.
-//
-// Each entry of WIDGETS is keyed by the widget `key` and exposes:
-//   - get(gladys, { settings, language, units, config }): the content,
-//     registered by index.js with `gladys.onWidgetGet(key, ...)`;
-//   - action(gladys, { actionKey, params, settings, config }) (optional): a
-//     tapped `button` carrying an `action`, registered with
-//     `gladys.onWidgetAction`.
-//
-// Check your contents in the tests with `validateWidgetContent` (exported by
-// the SDK, see test/widgets.test.js), or run with DEBUG=gladys-integration-sdk
-// to have the SDK log every violation of the vocabulary and the budget.
+// A `status` list with what the user owes and is owed (and the last expense),
+// then the friends and groups added in Gladys as one `card-list` (8 rows at
+// most, the core's cap; the largest balances first): the name, who owes whom,
+// the amount as a badge, green when the user is owed, red when the user owes.
+// The footer gives the time of the reading. Each block can be hidden in the
+// widget settings. Budget: 1 status, 1 card-list, 2 texts at most.
 // -----------------------------------------------------------------------------
 
-import {
-  createLogger,
-  DEVICE_FEATURE_CATEGORIES,
-  DEVICE_TRANSPORTS,
-  WIDGET_COLORS,
-} from '@gladysassistant/integration-sdk';
-import { identifyDevice } from './devices/index.js';
-import { weatherStation } from './devices/weatherStation.js';
-import { plug } from './devices/plug.js';
-import { light } from './devices/light.js';
+import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
+import { DEVICE_TYPES } from './devices.js';
+import { WIDGET_KEY } from './monitor.js';
+import { clip, formatAmount, formatDate } from './texts.js';
 
-const logger = createLogger({ name: 'widgets' });
+export const MAX_ROWS = 8;
+export const TTL_SECONDS = 300;
+export const SETTINGS = ['show_last_expense', 'show_friends', 'show_groups'];
 
-// Widget key, as declared in the manifest `widgets` field.
-export const DEMO_STATUS_WIDGET = 'demo_status';
-
-// Keys of the `button` actions the demo_status content declares.
-const DEMO_STATUS_ACTIONS = { IDENTIFY_LIGHT: 'identify_light' };
-
-// How the plug transport reads in the status list.
-const TRANSPORT_STATUS = {
-  [DEVICE_TRANSPORTS.LOCAL]: { value: { en: 'Local', fr: 'Locale' }, color: WIDGET_COLORS.SUCCESS },
-  [DEVICE_TRANSPORTS.CLOUD]: { value: { en: 'Cloud', fr: 'Cloud' }, color: WIDGET_COLORS.INFO },
-  [DEVICE_TRANSPORTS.UNREACHABLE]: {
-    value: { en: 'Unreachable', fr: 'Injoignable' },
-    color: WIDGET_COLORS.DANGER,
+export const TEXT = {
+  waiting: {
+    en: 'Waiting for Splitwise…',
+    fr: 'En attente de Splitwise…',
+    de: 'Warte auf Splitwise…',
+    es: 'Esperando a Splitwise…',
   },
+  unavailable: {
+    en: 'Splitwise does not answer',
+    fr: 'Splitwise ne répond pas',
+    de: 'Splitwise antwortet nicht',
+    es: 'Splitwise no responde',
+  },
+  youOwe: { en: 'You owe', fr: 'Vous devez', de: 'Du schuldest', es: 'Usted debe' },
+  owedToYou: { en: 'You are owed', fr: 'On vous doit', de: 'Dir geschuldet', es: 'Le deben' },
+  lastExpense: {
+    en: 'Last expense',
+    fr: 'Dernière dépense',
+    de: 'Letzte Ausgabe',
+    es: 'Último gasto',
+  },
+  owesYou: { en: 'owes you', fr: 'vous doit', de: 'schuldet dir', es: 'le debe' },
+  youOweThem: { en: 'you owe', fr: 'vous devez', de: 'du schuldest', es: 'usted debe' },
+  settled: { en: 'settled up', fr: 'réglé', de: 'beglichen', es: 'saldado' },
+  group: { en: 'Group', fr: 'Groupe', de: 'Gruppe', es: 'Grupo' },
+  readAt: { en: 'Read', fr: 'Lu le', de: 'Gelesen', es: 'Leído' },
 };
 
-// A live tile references a feature by its external_id: read it from the
-// discovery payload itself, so the widget and the device never disagree.
-function featureExternalId(gladys, config, blueprint, category) {
-  const device = blueprint.buildDevice(gladys, config);
-  return device.features.find((feature) => feature.category === category).external_id;
+const t = (text, language) => text[language] ?? text.en;
+
+/** A setting of the widget: shown unless set to false. */
+const shown = (settings, key) => settings?.[key] !== false && settings?.[key] !== 'false';
+
+/** The colour of a balance: green when owed to the user, red when the user owes. */
+export function balanceColor(balance) {
+  if (balance > 0) {
+    return WIDGET_COLORS.SUCCESS;
+  }
+  return balance < 0 ? WIDGET_COLORS.DANGER : WIDGET_COLORS.NEUTRAL;
 }
 
-function plugConnectionStatus(gladys, config) {
-  const { transport, degraded } = plug.transport(gladys, config);
-  const { value, color } = TRANSPORT_STATUS[transport];
-  if (degraded) {
-    return {
-      value: { en: `${value.en} (degraded mode)`, fr: `${value.fr} (mode dégradé)` },
-      color: WIDGET_COLORS.WARNING,
+/** One row of the list: a friend or a group. */
+export function balanceItem(type, item, currency, language) {
+  const who =
+    item.balance > 0
+      ? t(TEXT.owesYou, language)
+      : item.balance < 0
+        ? t(TEXT.youOweThem, language)
+        : t(TEXT.settled, language);
+  const subtitle = type === DEVICE_TYPES.GROUP ? `${t(TEXT.group, language)} · ${who}` : who;
+  const row = { title: clip(item.name, 60), subtitle: clip(subtitle, 60) };
+  if (item.balance !== 0) {
+    row.badge = {
+      text: clip(formatAmount(Math.abs(item.balance), currency, language), 16),
+      color: balanceColor(item.balance),
     };
   }
-  return { value, color };
+  return row;
 }
 
 export const WIDGETS = {
-  [DEMO_STATUS_WIDGET]: {
-    // `settings` holds the per-instance values of the declared `settings`
-    // (none here); `language` and `units` are those of the user viewing the
-    // dashboard, for the values you format yourself. Multi-language objects
-    // (`{ en, fr }`) are picked by the core, like everywhere else.
-    async get(gladys, { config }) {
-      logger.debug(`onWidgetGet <- ${DEMO_STATUS_WIDGET}`);
-      return {
-        // Reload policy: the computed parts below only change with the
-        // config, and index.js nudges the widget on every (re)connection and
-        // config update (see refreshWidgets) — the TTL is just a safety net.
-        ttl_seconds: 300,
-        components: [
-          // Device-bound tiles: LIVE, they follow the published states over
-          // the core's real-time path. No TTL, no nudge involved.
-          {
-            type: 'value',
-            label: { en: 'Temperature', fr: 'Température' },
-            icon: 'thermometer',
-            device_feature: featureExternalId(
-              gladys,
-              config,
-              weatherStation,
-              DEVICE_FEATURE_CATEGORIES.TEMPERATURE_SENSOR,
-            ),
-          },
-          {
-            type: 'value',
-            label: { en: 'Office plug', fr: 'Prise du bureau' },
-            icon: 'zap',
-            device_feature: featureExternalId(
-              gladys,
-              config,
-              plug,
-              DEVICE_FEATURE_CATEGORIES.ENERGY_SENSOR,
-            ),
-          },
-          // Computed rows: what the integration knows that no device feature
-          // carries. Served from the core cache until the TTL or a nudge.
-          {
-            type: 'status',
-            items: [
-              {
-                label: { en: 'Plug connection', fr: 'Connexion de la prise' },
-                icon: 'wifi',
-                ...plugConnectionStatus(gladys, config),
-              },
-              {
-                label: { en: 'Observed location', fr: 'Position observée' },
-                icon: 'map-pin',
-                value: `${config.latitude.toFixed(2)}, ${config.longitude.toFixed(2)}`,
-                color: WIDGET_COLORS.NEUTRAL,
-              },
-            ],
-          },
-          // `params` are declared HERE and sent back as-is: the handler never
-          // receives user input (a dashboard can hang on a public wall).
-          {
-            type: 'button',
-            label: { en: 'Identify the light', fr: 'Identifier la lampe' },
-            icon: 'eye',
-            style: 'secondary',
-            action: {
-              key: DEMO_STATUS_ACTIONS.IDENTIFY_LIGHT,
-              params: { device: light.deviceExternalId(gladys) },
-            },
-          },
-        ],
-      };
-    },
-
-    // Resolve an optional toast (string or multi-language object, ≤ 200
-    // characters). After a successful action the core drops the cached
-    // content and every open dashboard refetches it: no nudge needed.
-    async action(gladys, { actionKey, params, config }) {
-      logger.info(`onWidgetAction <- ${DEMO_STATUS_WIDGET}.${actionKey}`);
-      if (actionKey === DEMO_STATUS_ACTIONS.IDENTIFY_LIGHT) {
-        return identifyDevice(gladys, params.device, config);
+  [WIDGET_KEY]: {
+    async get(monitor, { language = 'en', settings = {} } = {}) {
+      const lang = TEXT.group[language] ? language : 'en';
+      const snapshot = monitor.snapshot;
+      if (!snapshot) {
+        const text = monitor.problem ? t(TEXT.unavailable, lang) : t(TEXT.waiting, lang);
+        return { ttl_seconds: 60, components: [{ type: 'text', variant: 'heading', text }] };
       }
-      // Throwing acks the action as failed: the message reaches the user.
-      throw new Error(`Unknown widget action: ${actionKey}`);
+      const { currency, totals } = snapshot;
+      const amount = (value) => clip(formatAmount(value, currency, lang), 40);
+      const status = [
+        {
+          label: t(TEXT.youOwe, lang),
+          value: amount(totals.owe),
+          icon: 'arrow-up-right',
+          color: totals.owe > 0 ? WIDGET_COLORS.DANGER : WIDGET_COLORS.NEUTRAL,
+        },
+        {
+          label: t(TEXT.owedToYou, lang),
+          value: amount(totals.owed),
+          icon: 'arrow-down-left',
+          color: totals.owed > 0 ? WIDGET_COLORS.SUCCESS : WIDGET_COLORS.NEUTRAL,
+        },
+      ];
+      const last = monitor.lastExpenseText(lang);
+      if (last && shown(settings, 'show_last_expense')) {
+        status.push({
+          label: t(TEXT.lastExpense, lang),
+          value: clip(last, 40),
+          icon: 'shopping-cart',
+          color: WIDGET_COLORS.NEUTRAL,
+        });
+      }
+      const components = [{ type: 'status', items: status }];
+      const rows = [
+        ...(shown(settings, 'show_friends') ? monitor.created(DEVICE_TYPES.FRIEND) : []).map(
+          (item) => ({ type: DEVICE_TYPES.FRIEND, item }),
+        ),
+        ...(shown(settings, 'show_groups') ? monitor.created(DEVICE_TYPES.GROUP) : []).map(
+          (item) => ({ type: DEVICE_TYPES.GROUP, item }),
+        ),
+      ]
+        .sort((a, b) => Math.abs(b.item.balance) - Math.abs(a.item.balance))
+        .slice(0, MAX_ROWS);
+      if (rows.length > 0) {
+        components.push({
+          type: 'card-list',
+          display: 'list',
+          items: rows.map(({ type, item }) => balanceItem(type, item, currency, lang)),
+        });
+      }
+      const unavailable = monitor.problem ? ` · ${t(TEXT.unavailable, lang)}` : '';
+      components.push({
+        type: 'text',
+        variant: 'caption',
+        text: clip(
+          `Splitwise · ${t(TEXT.readAt, lang)} ${formatDate(monitor.lastSuccessAt, lang)}${unavailable}`,
+          80,
+        ),
+      });
+      return { ttl_seconds: TTL_SECONDS, components };
     },
   },
 };
-
-/**
- * Freshness nudge: ask the core to re-pull every widget NOW instead of
- * waiting for the content TTL. Call it when you KNOW a computed content
- * changed (here: the config, which drives the plug transport and the observed
- * location) — and after every (re)connection, since the nudges are
- * fire-and-forget: rate-limited core-side to 1 per 10 s per widget, dropped
- * silently while disconnected.
- */
-export function refreshWidgets(gladys) {
-  for (const key of Object.keys(WIDGETS)) {
-    gladys.requestWidgetRefresh(key);
-  }
-}

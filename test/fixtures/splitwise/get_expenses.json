@@ -1,0 +1,377 @@
+{
+  "expenses": [
+    {
+      "id": 4100000001,
+      "group_id": 501,
+      "friendship_id": null,
+      "expense_bundle_id": null,
+      "description": "Courses Biocoop",
+      "repeats": false,
+      "repeat_interval": "never",
+      "email_reminder": false,
+      "email_reminder_in_advance": -1,
+      "next_repeat": null,
+      "details": null,
+      "comments_count": 0,
+      "payment": false,
+      "creation_method": "equal",
+      "transaction_method": "offline",
+      "transaction_confirmed": false,
+      "transaction_id": null,
+      "transaction_status": null,
+      "cost": "45.0",
+      "currency_code": "EUR",
+      "repayments": [
+        {
+          "from": 1000002,
+          "to": 1000001,
+          "amount": "15.0"
+        },
+        {
+          "from": 1000003,
+          "to": 1000001,
+          "amount": "15.0"
+        }
+      ],
+      "date": "2026-12-04T18:20:00Z",
+      "created_at": "2026-12-04T18:20:00Z",
+      "created_by": {
+        "id": 1000001,
+        "first_name": "Alex",
+        "last_name": "Martin",
+        "picture": {
+          "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png"
+        }
+      },
+      "updated_at": "2026-12-04T18:20:00Z",
+      "updated_by": null,
+      "deleted_at": null,
+      "deleted_by": null,
+      "category": {
+        "id": 12,
+        "name": "Alimentation"
+      },
+      "receipt": {
+        "large": null,
+        "original": null
+      },
+      "users": [
+        {
+          "user": {
+            "id": 1000001,
+            "first_name": "Alex",
+            "last_name": "Martin",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png"
+            }
+          },
+          "user_id": 1000001,
+          "paid_share": "45.0",
+          "owed_share": "15.0",
+          "net_balance": "30.0"
+        },
+        {
+          "user": {
+            "id": 1000002,
+            "first_name": "Camille",
+            "last_name": "Durand",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png"
+            }
+          },
+          "user_id": 1000002,
+          "paid_share": "0.0",
+          "owed_share": "15.0",
+          "net_balance": "-15.0"
+        },
+        {
+          "user": {
+            "id": 1000003,
+            "first_name": "Léo",
+            "last_name": "Bernard",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-100px.png"
+            }
+          },
+          "user_id": 1000003,
+          "paid_share": "0.0",
+          "owed_share": "15.0",
+          "net_balance": "-15.0"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": 4100000002,
+      "group_id": null,
+      "friendship_id": 7700001,
+      "expense_bundle_id": null,
+      "description": "Payment",
+      "repeats": false,
+      "repeat_interval": "never",
+      "email_reminder": false,
+      "email_reminder_in_advance": -1,
+      "next_repeat": null,
+      "details": null,
+      "comments_count": 0,
+      "payment": true,
+      "creation_method": "payment",
+      "transaction_method": "offline",
+      "transaction_confirmed": false,
+      "transaction_id": null,
+      "transaction_status": null,
+      "cost": "10.0",
+      "currency_code": "EUR",
+      "repayments": [
+        {
+          "from": 1000001,
+          "to": 1000005,
+          "amount": "10.0"
+        }
+      ],
+      "date": "2026-12-03T12:00:38Z",
+      "created_at": "2026-12-03T12:00:38Z",
+      "created_by": {
+        "id": 1000005,
+        "first_name": "Bob",
+        "last_name": "Petit",
+        "picture": {
+          "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-100px.png"
+        }
+      },
+      "updated_at": "2026-12-03T12:00:38Z",
+      "updated_by": null,
+      "deleted_at": null,
+      "deleted_by": null,
+      "category": {
+        "id": 18,
+        "name": "Général"
+      },
+      "receipt": {
+        "large": null,
+        "original": null
+      },
+      "users": [
+        {
+          "user": {
+            "id": 1000005,
+            "first_name": "Bob",
+            "last_name": "Petit",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-ruby5-100px.png"
+            }
+          },
+          "user_id": 1000005,
+          "paid_share": "10.0",
+          "owed_share": "0.0",
+          "net_balance": "10.0"
+        },
+        {
+          "user": {
+            "id": 1000001,
+            "first_name": "Alex",
+            "last_name": "Martin",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png"
+            }
+          },
+          "user_id": 1000001,
+          "paid_share": "0.0",
+          "owed_share": "10.0",
+          "net_balance": "-10.0"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": 4100000003,
+      "group_id": 501,
+      "friendship_id": null,
+      "expense_bundle_id": null,
+      "description": "Pizza",
+      "repeats": false,
+      "repeat_interval": "never",
+      "email_reminder": false,
+      "email_reminder_in_advance": -1,
+      "next_repeat": null,
+      "details": null,
+      "comments_count": 0,
+      "payment": false,
+      "creation_method": "equal",
+      "transaction_method": "offline",
+      "transaction_confirmed": false,
+      "transaction_id": null,
+      "transaction_status": null,
+      "cost": "24.0",
+      "currency_code": "EUR",
+      "repayments": [
+        {
+          "from": 1000001,
+          "to": 1000003,
+          "amount": "8.0"
+        },
+        {
+          "from": 1000002,
+          "to": 1000003,
+          "amount": "8.0"
+        }
+      ],
+      "date": "2026-12-02T20:05:00Z",
+      "created_at": "2026-12-02T20:05:00Z",
+      "created_by": {
+        "id": 1000003,
+        "first_name": "Léo",
+        "last_name": "Bernard",
+        "picture": {
+          "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-100px.png"
+        }
+      },
+      "updated_at": "2026-12-02T20:05:00Z",
+      "updated_by": null,
+      "deleted_at": "2026-12-02T20:07:12Z",
+      "deleted_by": {
+        "id": 1000003,
+        "first_name": "Léo",
+        "last_name": "Bernard",
+        "picture": {
+          "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-100px.png"
+        }
+      },
+      "category": {
+        "id": 13,
+        "name": "Restaurants"
+      },
+      "receipt": {
+        "large": null,
+        "original": null
+      },
+      "users": [
+        {
+          "user": {
+            "id": 1000003,
+            "first_name": "Léo",
+            "last_name": "Bernard",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-teal3-100px.png"
+            }
+          },
+          "user_id": 1000003,
+          "paid_share": "24.0",
+          "owed_share": "8.0",
+          "net_balance": "16.0"
+        },
+        {
+          "user": {
+            "id": 1000001,
+            "first_name": "Alex",
+            "last_name": "Martin",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png"
+            }
+          },
+          "user_id": 1000001,
+          "paid_share": "0.0",
+          "owed_share": "8.0",
+          "net_balance": "-8.0"
+        },
+        {
+          "user": {
+            "id": 1000002,
+            "first_name": "Camille",
+            "last_name": "Durand",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png"
+            }
+          },
+          "user_id": 1000002,
+          "paid_share": "0.0",
+          "owed_share": "8.0",
+          "net_balance": "-8.0"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": 4100000004,
+      "group_id": 502,
+      "friendship_id": null,
+      "expense_bundle_id": null,
+      "description": "Essence",
+      "repeats": false,
+      "repeat_interval": "never",
+      "email_reminder": false,
+      "email_reminder_in_advance": -1,
+      "next_repeat": null,
+      "details": null,
+      "comments_count": 0,
+      "payment": false,
+      "creation_method": "equal",
+      "transaction_method": "offline",
+      "transaction_confirmed": false,
+      "transaction_id": null,
+      "transaction_status": null,
+      "cost": "10.0",
+      "currency_code": "USD",
+      "repayments": [
+        {
+          "from": 1000002,
+          "to": 1000001,
+          "amount": "5.0"
+        }
+      ],
+      "date": "2026-11-28T16:44:00Z",
+      "created_at": "2026-11-28T16:44:00Z",
+      "created_by": {
+        "id": 1000002,
+        "first_name": "Camille",
+        "last_name": "Durand",
+        "picture": {
+          "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png"
+        }
+      },
+      "updated_at": "2026-11-28T16:44:00Z",
+      "updated_by": null,
+      "deleted_at": null,
+      "deleted_by": null,
+      "category": {
+        "id": 32,
+        "name": "Essence"
+      },
+      "receipt": {
+        "large": null,
+        "original": null
+      },
+      "users": [
+        {
+          "user": {
+            "id": 1000002,
+            "first_name": "Camille",
+            "last_name": "Durand",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-orange2-100px.png"
+            }
+          },
+          "user_id": 1000002,
+          "paid_share": "0.0",
+          "owed_share": "5.0",
+          "net_balance": "-5.0"
+        },
+        {
+          "user": {
+            "id": 1000001,
+            "first_name": "Alex",
+            "last_name": "Martin",
+            "picture": {
+              "medium": "https://s3.amazonaws.com/splitwise/uploads/user/default_avatars/avatar-blue1-100px.png"
+            }
+          },
+          "user_id": 1000001,
+          "paid_share": "10.0",
+          "owed_share": "5.0",
+          "net_balance": "5.0"
+        }
+      ],
+      "comments": []
+    }
+  ]
+}

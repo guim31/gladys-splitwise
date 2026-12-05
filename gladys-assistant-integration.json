@@ -1,177 +1,798 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Splitwise",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Your Splitwise balances in Gladys, and an expense added from a scene.",
+    "fr": "Vos soldes Splitwise dans Gladys, et une dépense ajoutée depuis une scène.",
+    "de": "Deine Splitwise-Salden in Gladys und eine Ausgabe, hinzugefügt aus einer Szene.",
+    "es": "Sus saldos de Splitwise en Gladys, y un gasto añadido desde una escena."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-splitwise:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-splitwise/main/cover.png",
+  "categories": ["services"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connection to Splitwise",
+        "fr": "Connexion à Splitwise",
+        "de": "Verbindung zu Splitwise",
+        "es": "Conexión con Splitwise"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "On secure.splitwise.com/apps, register an app (any name and address), then generate its API key and paste it below. Then add the friends and groups you want in the Discover tab.",
+        "fr": "Sur secure.splitwise.com/apps, enregistrez une application (nom et adresse au choix), générez sa clé d'API et collez-la ci-dessous. Ajoutez ensuite les amis et groupes voulus dans l'onglet Découverte.",
+        "de": "Registriere auf secure.splitwise.com/apps eine App (Name und Adresse beliebig), erzeuge ihren API-Schlüssel und füge ihn unten ein. Füge dann die gewünschten Freunde und Gruppen im Tab „Entdecken“ hinzu.",
+        "es": "En secure.splitwise.com/apps, registre una aplicación (nombre y dirección a su elección), genere su clave de API y péguela abajo. Después añada los amigos y grupos que desee en la pestaña Descubrir."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-splitwise/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
+        },
+        {
+          "url": "https://secure.splitwise.com/apps",
+          "label": {
+            "en": "Your Splitwise apps",
+            "fr": "Vos applications Splitwise",
+            "de": "Deine Splitwise-Apps",
+            "es": "Sus aplicaciones Splitwise"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "fr": "Clé d'API",
+        "de": "API-Schlüssel",
+        "es": "Clave de API"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The API key of your Splitwise app. Stored by Gladys, never written to the logs.",
+        "fr": "La clé d'API de votre application Splitwise. Gardée par Gladys, jamais écrite dans les journaux.",
+        "de": "Der API-Schlüssel deiner Splitwise-App. Von Gladys gespeichert, nie in die Protokolle geschrieben.",
+        "es": "La clave de API de su aplicación Splitwise. Guardada por Gladys, nunca escrita en los registros."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "groups",
+      "type": "string",
+      "label": {
+        "en": "Groups followed",
+        "fr": "Groupes suivis",
+        "de": "Verfolgte Gruppen",
+        "es": "Grupos seguidos"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "Names or ids of the groups to follow, separated by commas. Empty: every group.",
+        "fr": "Noms ou identifiants des groupes à suivre, séparés par des virgules. Vide : tous les groupes.",
+        "de": "Namen oder IDs der zu verfolgenden Gruppen, durch Kommas getrennt. Leer: alle Gruppen.",
+        "es": "Nombres o identificadores de los grupos a seguir, separados por comas. Vacío: todos los grupos."
+      },
+      "placeholder": {
+        "en": "e.g. Flatmates, Summer trip",
+        "fr": "ex. Coloc, Vacances",
+        "de": "z. B. WG, Urlaub",
+        "es": "p. ej. Piso, Vacaciones"
+      },
       "required": false,
-      "default": "celsius",
+      "default": ""
+    },
+    {
+      "key": "currency",
+      "type": "string",
+      "label": {
+        "en": "Currency",
+        "fr": "Devise",
+        "de": "Währung",
+        "es": "Divisa"
+      },
+      "description": {
+        "en": "Three-letter code of the amounts shown and of the expenses added. Empty: the default currency of your Splitwise account.",
+        "fr": "Code à trois lettres des montants affichés et des dépenses ajoutées. Vide : la devise par défaut de votre compte Splitwise.",
+        "de": "Code aus drei Buchstaben der angezeigten Beträge und der hinzugefügten Ausgaben. Leer: die Standardwährung deines Splitwise-Kontos.",
+        "es": "Código de tres letras de los importes mostrados y de los gastos añadidos. Vacío: la divisa por defecto de su cuenta Splitwise."
+      },
+      "placeholder": {
+        "en": "e.g. EUR",
+        "fr": "ex. EUR",
+        "de": "z. B. EUR",
+        "es": "p. ej. EUR"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "refresh_interval",
+      "type": "select",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Fréquence de mise à jour",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often Splitwise is read. Shared expenses do not move by the minute: 15 minutes is plenty.",
+        "fr": "Fréquence de lecture de Splitwise. Les dépenses partagées ne bougent pas à la minute : 15 minutes suffisent.",
+        "de": "Wie oft Splitwise gelesen wird. Geteilte Ausgaben ändern sich nicht minütlich: 15 Minuten reichen.",
+        "es": "Frecuencia de lectura de Splitwise. Los gastos compartidos no cambian cada minuto: 15 minutos bastan."
+      },
+      "required": false,
+      "default": "15",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "15",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "60 minutes",
+            "fr": "60 minutes",
+            "de": "60 Minuten",
+            "es": "60 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the texts",
+        "fr": "Langue des textes",
+        "de": "Sprache der Texte",
+        "es": "Idioma de los textos"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Names of the features (at their creation) and texts sent to the scenes.",
+        "fr": "Noms des fonctionnalités (à leur création) et textes envoyés aux scènes.",
+        "de": "Namen der Funktionen (bei ihrer Erstellung) und Texte für die Szenen.",
+        "es": "Nombres de las funciones (al crearlas) y textos enviados a las escenas."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
+    },
+    {
+      "key": "expenses",
+      "type": "section",
+      "label": {
+        "en": "Adding expenses from scenes",
+        "fr": "Ajout de dépenses par les scènes",
+        "de": "Ausgaben aus Szenen hinzufügen",
+        "es": "Añadir gastos desde escenas"
+      },
+      "description": {
+        "en": "The scene action \"add an expense\" writes to your Splitwise account: it stays off until you enable it, within the limits below.",
+        "fr": "L'action de scène « ajouter une dépense » écrit dans votre compte Splitwise : elle reste désactivée tant que vous ne l'activez pas, dans les limites ci-dessous.",
+        "de": "Die Szenenaktion „Ausgabe hinzufügen“ schreibt in dein Splitwise-Konto: sie bleibt aus, bis du sie aktivierst, innerhalb der Grenzen unten.",
+        "es": "La acción de escena «añadir un gasto» escribe en su cuenta Splitwise: permanece desactivada hasta que la active, dentro de los límites de abajo."
+      }
+    },
+    {
+      "key": "allow_add_expense",
+      "type": "boolean",
+      "label": {
+        "en": "Allow scenes to add expenses",
+        "fr": "Autoriser les scènes à ajouter des dépenses",
+        "de": "Szenen dürfen Ausgaben hinzufügen",
+        "es": "Permitir que las escenas añadan gastos"
+      },
+      "required": false,
+      "default": false
+    },
+    {
+      "key": "daily_limit",
+      "type": "select",
+      "label": {
+        "en": "Expenses per 24 hours, at most",
+        "fr": "Dépenses par 24 heures, au plus",
+        "de": "Ausgaben pro 24 Stunden, höchstens",
+        "es": "Gastos por 24 horas, como máximo"
+      },
+      "description": {
+        "en": "Beyond it, the action refuses: a scene that loops cannot fill your account.",
+        "fr": "Au-delà, l'action refuse : une scène qui boucle ne peut pas remplir votre compte.",
+        "de": "Darüber lehnt die Aktion ab: eine Szene in einer Schleife kann dein Konto nicht füllen.",
+        "es": "Por encima, la acción se niega: una escena en bucle no puede llenar su cuenta."
+      },
+      "required": false,
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": {
+            "en": "1",
+            "fr": "1",
+            "de": "1",
+            "es": "1"
+          }
+        },
+        {
+          "value": "3",
+          "label": {
+            "en": "3",
+            "fr": "3",
+            "de": "3",
+            "es": "3"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "5",
+            "fr": "5",
+            "de": "5",
+            "es": "5"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10",
+            "fr": "10",
+            "de": "10",
+            "es": "10"
+          }
+        }
+      ]
+    },
+    {
+      "key": "max_cost",
+      "type": "select",
+      "label": {
+        "en": "Highest cost of an expense",
+        "fr": "Montant maximal d'une dépense",
+        "de": "Höchstbetrag einer Ausgabe",
+        "es": "Importe máximo de un gasto"
+      },
+      "description": {
+        "en": "In the currency above. A larger cost is refused.",
+        "fr": "Dans la devise ci-dessus. Un montant plus élevé est refusé.",
+        "de": "In der Währung oben. Ein höherer Betrag wird abgelehnt.",
+        "es": "En la divisa de arriba. Un importe mayor se rechaza."
+      },
+      "required": false,
+      "default": "100",
+      "options": [
+        {
+          "value": "20",
+          "label": {
+            "en": "20",
+            "fr": "20",
+            "de": "20",
+            "es": "20"
+          }
+        },
+        {
+          "value": "50",
+          "label": {
+            "en": "50",
+            "fr": "50",
+            "de": "50",
+            "es": "50"
+          }
+        },
+        {
+          "value": "100",
+          "label": {
+            "en": "100",
+            "fr": "100",
+            "de": "100",
+            "es": "100"
+          }
+        },
+        {
+          "value": "200",
+          "label": {
+            "en": "200",
+            "fr": "200",
+            "de": "200",
+            "es": "200"
+          }
+        },
+        {
+          "value": "500",
+          "label": {
+            "en": "500",
+            "fr": "500",
+            "de": "500",
+            "es": "500"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_now",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_expense",
+      "label": {
+        "en": "Splitwise: new expense",
+        "fr": "Splitwise : nouvelle dépense",
+        "de": "Splitwise: neue Ausgabe",
+        "es": "Splitwise: nuevo gasto"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "An expense involving you was added in a group followed or between friends. Not for the expenses added by the scene action.",
+        "fr": "Une dépense qui vous concerne a été ajoutée dans un groupe suivi ou entre amis. Pas pour les dépenses ajoutées par l'action de scène.",
+        "de": "Eine Ausgabe, die dich betrifft, wurde in einer verfolgten Gruppe oder unter Freunden hinzugefügt. Nicht für Ausgaben der Szenenaktion.",
+        "es": "Se añadió un gasto que le concierne en un grupo seguido o entre amigos. No para los gastos añadidos por la acción de escena."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Group or friend",
+            "fr": "Groupe ou ami",
+            "de": "Gruppe oder Freund",
+            "es": "Grupo o amigo"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "added_by",
+          "type": "select",
+          "label": {
+            "en": "Added by",
+            "fr": "Ajoutée par",
+            "de": "Hinzugefügt von",
+            "es": "Añadido por"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "someone_else",
+              "label": {
+                "en": "Someone else",
+                "fr": "Quelqu'un d'autre",
+                "de": "Jemand anderem",
+                "es": "Otra persona"
+              }
+            },
+            {
+              "value": "you",
+              "label": {
+                "en": "You",
+                "fr": "Vous",
+                "de": "Dir",
+                "es": "Usted"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "description",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "number",
+          "label": {
+            "en": "Cost",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          }
+        },
+        {
+          "key": "your_share",
+          "type": "number",
+          "label": {
+            "en": "Your share",
+            "fr": "Votre part",
+            "de": "Dein Anteil",
+            "es": "Su parte"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency (EUR, USD…)",
+            "fr": "Devise (EUR, USD…)",
+            "de": "Währung (EUR, USD…)",
+            "es": "Divisa (EUR, USD…)"
+          }
+        },
+        {
+          "key": "paid_by",
+          "type": "string",
+          "label": {
+            "en": "Paid by",
+            "fr": "Payée par",
+            "de": "Bezahlt von",
+            "es": "Pagado por"
+          }
+        },
+        {
+          "key": "group",
+          "type": "string",
+          "label": {
+            "en": "Group (empty between friends)",
+            "fr": "Groupe (vide entre amis)",
+            "de": "Gruppe (leer unter Freunden)",
+            "es": "Grupo (vacío entre amigos)"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
+        }
+      ]
+    },
+    {
+      "key": "payment_received",
+      "label": {
+        "en": "Splitwise: payment received",
+        "fr": "Splitwise : remboursement reçu",
+        "de": "Splitwise: Zahlung erhalten",
+        "es": "Splitwise: pago recibido"
+      },
+      "description": {
+        "en": "A friend recorded a payment to you (settle up) in Splitwise.",
+        "fr": "Un ami a enregistré un remboursement en votre faveur (régler) dans Splitwise.",
+        "de": "Ein Freund hat in Splitwise eine Zahlung an dich erfasst (begleichen).",
+        "es": "Un amigo registró un pago a su favor (saldar) en Splitwise."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Friend",
+            "fr": "Ami",
+            "de": "Freund",
+            "es": "Amigo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Name of the friend",
+            "fr": "Nom de l'ami",
+            "de": "Name des Freundes",
+            "es": "Nombre del amigo"
+          }
+        },
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency (EUR, USD…)",
+            "fr": "Devise (EUR, USD…)",
+            "de": "Währung (EUR, USD…)",
+            "es": "Divisa (EUR, USD…)"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "add_expense",
+      "label": {
+        "en": "Splitwise: add an expense",
+        "fr": "Splitwise : ajouter une dépense",
+        "de": "Splitwise: Ausgabe hinzufügen",
+        "es": "Splitwise: añadir un gasto"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "An expense paid by you, split equally between the members of a group. Off until enabled in the configuration, within its limits.",
+        "fr": "Une dépense payée par vous, partagée à parts égales entre les membres d'un groupe. Désactivée tant que la configuration ne l'autorise pas, dans ses limites.",
+        "de": "Eine von dir bezahlte Ausgabe, zu gleichen Teilen unter den Mitgliedern einer Gruppe geteilt. Aus, bis die Konfiguration sie erlaubt, in ihren Grenzen.",
+        "es": "Un gasto pagado por usted, repartido a partes iguales entre los miembros de un grupo. Desactivado hasta que la configuración lo permita, dentro de sus límites."
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "required": true,
+          "label": {
+            "en": "Group",
+            "fr": "Groupe",
+            "de": "Gruppe",
+            "es": "Grupo"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Cost",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          },
+          "placeholder": {
+            "en": "e.g. 12.50",
+            "fr": "ex. 12,50",
+            "de": "z. B. 12,50",
+            "es": "p. ej. 12,50"
+          }
+        },
+        {
+          "key": "description",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          },
+          "placeholder": {
+            "en": "e.g. Groceries",
+            "fr": "ex. Courses",
+            "de": "z. B. Einkauf",
+            "es": "p. ej. Compra"
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
+        },
+        {
+          "key": "expense_id",
+          "type": "string",
+          "label": {
+            "en": "Splitwise id of the expense",
+            "fr": "Identifiant Splitwise de la dépense",
+            "de": "Splitwise-ID der Ausgabe",
+            "es": "Identificador Splitwise del gasto"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "number",
+          "label": {
+            "en": "Cost",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          }
+        }
+      ]
+    },
+    {
+      "key": "read_balances",
+      "label": {
+        "en": "Splitwise: read the balances",
+        "fr": "Splitwise : lire les soldes",
+        "de": "Splitwise: Salden lesen",
+        "es": "Splitwise: leer los saldos"
+      },
+      "description": {
+        "en": "What you owe and are owed, and the balance of every friend and group added to Gladys, as a sentence to send or read aloud.",
+        "fr": "Ce que vous devez et ce qu'on vous doit, et le solde de chaque ami et groupe ajouté à Gladys, en une phrase à envoyer ou à lire à voix haute.",
+        "de": "Was du schuldest und was dir geschuldet wird, und der Saldo jedes zu Gladys hinzugefügten Freundes und jeder Gruppe, als Satz zum Senden oder Vorlesen.",
+        "es": "Lo que usted debe y le deben, y el saldo de cada amigo y grupo añadido a Gladys, en una frase para enviar o leer en voz alta."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
+        },
+        {
+          "key": "you_owe",
+          "type": "number",
+          "label": {
+            "en": "You owe",
+            "fr": "Vous devez",
+            "de": "Du schuldest",
+            "es": "Usted debe"
+          }
+        },
+        {
+          "key": "owed_to_you",
+          "type": "number",
+          "label": {
+            "en": "You are owed",
+            "fr": "On vous doit",
+            "de": "Dir wird geschuldet",
+            "es": "Le deben"
+          }
+        },
+        {
+          "key": "total_balance",
+          "type": "number",
+          "label": {
+            "en": "Total balance",
+            "fr": "Solde total",
+            "de": "Gesamtsaldo",
+            "es": "Saldo total"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "overview",
+      "label": {
+        "en": "Splitwise balances",
+        "fr": "Soldes Splitwise",
+        "de": "Splitwise-Salden",
+        "es": "Saldos de Splitwise"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "What you owe and are owed, and the friends and groups added, from Splitwise.",
+        "fr": "Ce que vous devez, ce qu'on vous doit, et les amis et groupes ajoutés, depuis Splitwise.",
+        "de": "Was du schuldest, was dir geschuldet wird, und die hinzugefügten Freunde und Gruppen.",
+        "es": "Lo que debe, lo que le deben, y los amigos y grupos añadidos, desde Splitwise."
+      },
+      "icon": "dollar-sign",
+      "settings": [
+        {
+          "key": "show_last_expense",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the last expense",
+            "fr": "Afficher la dernière dépense",
+            "de": "Letzte Ausgabe anzeigen",
+            "es": "Mostrar el último gasto"
+          }
+        },
+        {
+          "key": "show_friends",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the friends",
+            "fr": "Afficher les amis",
+            "de": "Freunde anzeigen",
+            "es": "Mostrar los amigos"
+          }
+        },
+        {
+          "key": "show_groups",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the groups",
+            "fr": "Afficher les groupes",
+            "de": "Gruppen anzeigen",
+            "es": "Mostrar los grupos"
+          }
+        }
+      ]
     }
   ]
 }

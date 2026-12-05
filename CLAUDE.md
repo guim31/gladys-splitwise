@@ -32,15 +32,19 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/app.js                        registers every handler on the SDK (or its fake Gladys)
+src/monitor.js                    reading cycle, devices, states, scene triggers, status
+src/splitwise.js                  API v3.0 client and normalization of its answers
+src/http.js                       fetch with deadline; tells whether a failed request may have been sent
+src/devices.js                    the account, friend and group devices
+src/actions.js                    scene actions (add_expense, read_balances) and check_now
+src/widgets.js                    the `overview` dashboard widget
+src/texts.js                      texts in en/fr/de/es, formats, ActionFailure
+src/store.js                      /data: expenses seen, last expense, attempts of add_expense
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and a fake Splitwise
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +263,32 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Splitwise (cette intégration)
+
+- API v3.0 (`https://secure.splitwise.com/api/v3.0`), clé d'API personnelle en Bearer (page de l'app
+  sur `secure.splitwise.com/apps`). Doc officielle : `github.com/splitwise/api-docs` (OpenAPI). Pas de
+  quota chiffré : « conservative », 429 possible ; lecture toutes les 15 min au moins, 4 requêtes par
+  lecture.
+- Montants en chaînes décimales (`"414.5"`), sommés en centimes. Solde d'un ami positif : il doit à
+  l'utilisateur. Le total (dû / qu'on vous doit) se compte sur `get_friends`, comme l'app : tous les
+  groupes y sont. Le groupe `0` de `get_groups` rassemble les dépenses hors groupe : pas un appareil.
+- Une seule devise (config, sinon `default_currency` du compte) : un solde dans une autre devise vaut 0
+  pour l'appareil (pas de conversion), et le coût de la dernière dépense n'est publié que dans cette
+  devise.
+- **`create_expense` répond 200 même quand il refuse** : la dépense n'existe que si `errors` est vide
+  (doc). `split_equally: true` exige `group_id` ≠ 0, payeur = l'utilisateur.
+- Un remboursement est une dépense `payment: true` où le payeur a `paid_share` et le bénéficiaire
+  `owed_share` : « remboursement reçu » = `owed_share` de l'utilisateur > 0.
+- Nouvelles dépenses : première lecture sans filtre (`limit=20`, point de départ, rien ne se
+  déclenche), puis `updated_after` = lecture précédente − 10 min (`limit=50`) ; vues gardées sous
+  `/data` ; une dépense créée plus d'une heure avant le point de départ ne déclenche rien. Les dépenses
+  créées par `add_expense` ne déclenchent rien (boucle de scène).
+- `add_expense` : désactivée par défaut, plafond par dépense et par 24 h glissantes (sous `/data`,
+  tentative écrite **avant** l'envoi), doublon en 2 min refusé, et une requête peut-être reçue
+  (délai, coupure, 5xx, 200 sans dépense) n'est jamais rejouée : `http.js` distingue les échecs avant
+  envoi (`ENOTFOUND`, `ECONNREFUSED`…). Les refus certains ne comptent pas dans le plafond.
+- Le budget du cœur n'accepte qu'**un** composant focal par widget : amis et groupes partagent une
+  seule `card-list`.
+- `fetch` refuse les « bad ports » (1, 9…) avec un `cause` sans `code` : un test de connexion refusée
+  prend le port d'un serveur qu'il vient de fermer.
