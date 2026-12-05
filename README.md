@@ -69,7 +69,8 @@ architecture and the rules of the repository.
 - Built from the official
   [integration template](https://github.com/GladysAssistant/integration-template-js) and the
   [Gladys integration SDK](https://github.com/GladysAssistant/integration-sdk-js).
-- The Splitwise name and logo belong to Splitwise, Inc.
+- The Splitwise name and logo belong to Splitwise, Inc.; the cover uses the official logo of the
+  [Splitwise press kit](https://www.splitwise.com/press).
 
 Not affiliated with Splitwise, Inc.
 
